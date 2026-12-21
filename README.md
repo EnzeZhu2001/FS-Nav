@@ -1,8 +1,28 @@
 # FS-Nav: A Parallel Fast–Slow Dual-System Framework for Large-Model-Based Zero-Shot Object Navigation
 
-This repository provides the ROS1 Noetic implementation of **System 1**, **System 2**, the **Asynchronous and Efficient Scene Graph (AESG)**, and the **Mode-Adaptive Coordinator (MAC)** for `bounded-recovery` evaluation on HM3D v0.1 and MP3D ObjectNav v1. Habitat-Lab and Habitat-Sim are both version 0.3.1. With the authorized datasets, the release assets, and the upstream perception and language-model weights, the complete fast–slow navigation evaluation can run end to end. The release includes the AESG checkpoint for inference. It does not include the original relation training data or the complete annotation and student-training pipeline.
-
-Pattern Recognition, volume 185, article 115365, 2027. [Paper](https://doi.org/10.1016/j.patcog.2026.115365)
+<p align="center">
+  <a href="https://doi.org/10.1016/j.patcog.2026.115365" style="text-decoration: none;">
+    <img
+      src="https://img.shields.io/badge/Paper-Pattern%20Recognition-2B6CB0.svg"
+      alt="Paper"
+      style="display: inline-block; border: 0;"
+    >
+  </a>
+  <a href="https://arxiv.org/abs/2612.10305" style="text-decoration: none;">
+    <img
+      src="https://img.shields.io/badge/arXiv-2612.10305-B31B1B.svg"
+      alt="arXiv: 2612.10305"
+      style="display: inline-block; border: 0;"
+    >
+  </a>
+  <a href="https://huggingface.co/Xavier36/FS-Nav-Assets/tree/main" style="text-decoration: none;">
+    <img
+      src="https://img.shields.io/badge/Hugging%20Face-Weights%20%26%20Dockers-FFD21E.svg"
+      alt="Hugging Face Assets"
+      style="display: inline-block; border: 0;"
+    >
+  </a>
+</p>
 
 ## 💾Dataset Preparation
 
@@ -181,8 +201,6 @@ python3 scripts/fsnav.py --run mp3d down
 ```
 
 ## ❤Acknowledgements
-
-We acknowledge the open-source projects that provide the navigation, simulation, perception, vision-language, and optimization components used by FS-Nav.
 
 - [ApexNav](https://github.com/Robotics-STAR-Lab/ApexNav)
 - [SG-Nav](https://github.com/bagh2178/SG-Nav)
