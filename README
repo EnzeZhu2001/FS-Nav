@@ -1,18 +1,12 @@
-# FS-Nav
-
-## A Parallel Fast–Slow Dual-System Framework for Large-Model-Based Zero-Shot Object Navigation
+# FS-Nav: A Parallel Fast–Slow Dual-System Framework for Large-Model-Based Zero-Shot Object Navigation
 
 This repository provides the ROS1 Noetic implementation of **System 1**, **System 2**, the **Asynchronous and Efficient Scene Graph (AESG)**, and the **Mode-Adaptive Coordinator (MAC)** for `bounded-recovery` evaluation on HM3D v0.1 and MP3D ObjectNav v1. Habitat-Lab and Habitat-Sim are both version 0.3.1. With the authorized datasets, the release assets, and the upstream perception and language-model weights, the complete fast–slow navigation evaluation can run end to end. The release includes the AESG checkpoint for inference. It does not include the original relation training data or the complete annotation and student-training pipeline.
 
-Enze Zhu, Xiaoxuan Liu, Zhan Chen, Xuyang Li, Peirong Zhang, Yihao Zhao, Liheng Zhong, Lei Wang. Pattern Recognition, volume 185, article 115365, 2027. [Paper](https://doi.org/10.1016/j.patcog.2026.115365)
+Pattern Recognition, volume 185, article 115365, 2027. [Paper](https://doi.org/10.1016/j.patcog.2026.115365)
 
-## 1. Dataset access
+## 💾Dataset Preparation
 
-The release contains no scene assets or episode datasets. Obtain each dataset from its source and comply with the terms attached to the data and simulator downloads. Keep the downloads on a separate data volume. The HM3D commands below assume Habitat-Sim 0.3.1 is available in the local Python environment.
-
-### HM3D v0.1
-
-Request HM3D access through the Matterport and AI Habitat dataset pages. The HM3D v0.1 ObjectNav episode package is available from Habitat-Lab. The scene assets require approved HM3D credentials and are downloaded with Habitat-Sim 0.3.1.
+### 1️⃣HM3D v0.1
 
 ```bash
 mkdir -p /mnt/sdb/datasets/ApexNav/datasets/objectnav/hm3d
@@ -25,9 +19,7 @@ ln -s /mnt/sdb/datasets/HabitatMatterPort3D/scene_datasets/hm3d/val /mnt/sdb/dat
 
 Create a Matterport API token through the account developer settings and use the credentials only on the local machine. HM3D scene data and the ObjectNav package remain subject to the terms published by their providers. [HM3D access](https://matterport.com/habitat-matterport-3d-research-dataset) · [Habitat-Sim dataset instructions](https://github.com/facebookresearch/habitat-sim/blob/v0.3.1/DATASETS.md) · [HM3D ObjectNav v1](https://github.com/facebookresearch/habitat-lab/blob/v0.3.1/DATASETS.md)
 
-### MP3D
-
-Request Matterport3D access from the dataset authors, download the Habitat-format scene archive with the official Matterport script, and obtain Habitat-Lab's MP3D ObjectNav v1 episodes. The Habitat-Lab archive is published as `objectnav_mp3d_v1.zip` under the `m3d/v1` download path.
+### 2️⃣MP3D
 
 ```bash
 mkdir -p /mnt/sdb/datasets/ApexNav/datasets/objectnav/mp3d
@@ -49,9 +41,7 @@ for scene in /mnt/sdb/datasets/MatterPort3D/mp3d/*/; do ln -s "$scene" "/mnt/sdb
 
 The Habitat ObjectNav episodes and MP3D scans have separate terms. [Matterport3D access and download](https://niessner.github.io/Matterport/) · [Habitat-Lab MP3D ObjectNav v1](https://github.com/facebookresearch/habitat-lab/blob/v0.3.1/DATASETS.md)
 
-### RoboTHOR
-
-RoboTHOR is used by the paper's student-training data protocol. The packaged `bounded-recovery` HM3D and MP3D inference runs do not load RoboTHOR. Obtain the 2021 ObjectNav episodes and Unity build from the official challenge repository and run its documented build-download command. RoboTHOR challenge code, episode data, and simulator assets can carry distinct terms, so follow the terms supplied with each download.
+### 3️⃣RoboTHOR
 
 ```bash
 git clone https://github.com/allenai/robothor-challenge.git /mnt/sdb/datasets/robothor-challenge
@@ -62,9 +52,9 @@ python3 robothor_challenge/scripts/download_thor_build.py
 
 The challenge repository documents the train, validation, and test episode files under `dataset/`. Obtain and retain those files through the official challenge release. The published release contains no RoboTHOR Unity build or episode data. [RoboTHOR 2021 ObjectNav Challenge](https://github.com/allenai/robothor-challenge) · [RoboTHOR](https://ai2thor.allenai.org/robothor/)
 
-### Dataset layout
+### 📂Dataset Layout
 
-The commands below expect the following paths. Preserve the original licensed downloads and use symlinks from `ApexNav` when their locations differ.
+HM3D validation contains 2,000 episodes. MP3D validation contains 2,195 episodes.
 
 ```text
 /mnt/sdb/datasets/
@@ -81,26 +71,7 @@ The commands below expect the following paths. Preserve the original licensed do
 └── MatterPort3D/
 ```
 
-HM3D validation contains 2,000 episodes. MP3D validation contains 2,195 episodes. This release targets HM3D v0.1 ObjectNav v1 and MP3D ObjectNav v1.
-
-## 2. Implementation
-
-| Paper component | Source |
-| --- | --- |
-| System 1, reactive exploration and planning | `fsnav/system1.py`, `src/system1/` |
-| System 2, asynchronous graph updates and cognitive guidance | `fsnav/system2.py` |
-| AESG asynchronous node registration | `fsnav/asynchronous_node_registration.py` |
-| AESG hierarchical topology sparsification | `fsnav/topology_sparsification.py` |
-| AESG multimodal distillation and edge classification | `fsnav/multimodal_distillation.py`, `fsnav/edge_inputs.py` |
-| Four-stage scene-graph reasoning | `fsnav/scene_graph_reasoning.py` |
-| MAC entry, waiting and mode switching | `habitat2ros/mac.py` |
-| MAC exit, temporal fusion and frontier selection | `src/system1/exploration_manager/` |
-
-The default profile is `bounded-recovery`. Its settings are recorded in `configs/bounded_recovery.json`. The included checkpoint's training provenance is recorded in the [model card](docs/MODEL_CARD.md).
-
-## 3. Install
-
-The packaged code runs on Linux x86-64 with an NVIDIA GPU, Docker Engine, NVIDIA Container Toolkit, and an NVIDIA driver compatible with CUDA 12.8. Host-side commands require Python 3.12 or newer. A complete fast–slow runtime uses approximately 27 GB of GPU memory. The source environment was tested on 48 GB GPUs.
+## 🛠Install
 
 The GPU runtime uses Python 3.12, PyTorch 2.8.0 with CUDA 12.8, Habitat-Lab 0.3.1, and Habitat-Sim 0.3.1. System 1 perception services use Transformers 4.43.2. System 2 uses Transformers 4.57.3 and Accelerate 1.12.0. ROS1 Noetic runs the C++ planner in a separate container.
 
@@ -131,7 +102,7 @@ bash scripts/build.sh
 
 The image snapshots provide the installed CPU and GPU dependencies offline. `Dockerfile.system1` builds the planner from the distributed source. `Dockerfile.system2` installs the System 2 package overlay. [Docker details](docs/DOCKER.md)
 
-## 4. Model weights
+## 🧩Model Weights
 
 The FS-Nav AESG edge-student checkpoint is a project release asset downloaded from Hugging Face in the previous step. The runtime also loads the external models below. Review each provider's model terms before downloading.
 
@@ -165,21 +136,7 @@ wget -O weights/system1/torch/hub/checkpoints/blip2_pretrained.pth https://stora
 wget -O weights/system1/torch/hub/checkpoints/eva_vit_g.pth https://storage.googleapis.com/sfr-vision-language-research/LAVIS/models/BLIP2/eva_vit_g.pth
 ```
 
-### Optional for annotation and distillation
-
-The Qwen3-VL, Qwen3-Embedding, and Qwen3.5 models were used as teachers in the separate annotation and distillation work. HM3D and MP3D evaluation does not load them. This release provides the AESG model architecture, input preparation, loss function, inference code, and trained checkpoint. It does not provide the relation-pair training data, the complete data-generation pipeline, or a full training entry point, so downloading these teachers alone does not reproduce student training.
-
-```bash
-hf download Qwen/Qwen3-VL-8B-Instruct --local-dir weights/multimodal_distillation/Qwen3-VL-8B-Instruct
-hf download Qwen/Qwen3-Embedding-4B --local-dir weights/multimodal_distillation/Qwen3-Embedding-4B
-hf download Qwen/Qwen3.5-9B --local-dir weights/multimodal_distillation/Qwen3.5-9B
-```
-
-Model repository links and their terms are available from [Qwen3-8B](https://huggingface.co/Qwen/Qwen3-8B), [CLIP ViT-B/32](https://huggingface.co/openai/clip-vit-base-patch32), [BERT-base-uncased](https://huggingface.co/google-bert/bert-base-uncased), [Qwen3-VL](https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct), [Qwen3-Embedding](https://huggingface.co/Qwen/Qwen3-Embedding-4B), and [Qwen3.5](https://huggingface.co/Qwen/Qwen3.5-9B). GroundingDINO, YOLOv7, MobileSAM, BLIP2, and EVA use the upstream links in the download commands above.
-
-## 5. Headless evaluation
-
-Select an available GPU. The example uses GPU 4.
+## 🎯Headless Evaluation
 
 ```bash
 python3 scripts/fsnav.py --run hm3d up --gpu 4 --datasets /mnt/sdb/datasets
@@ -209,7 +166,7 @@ python3 scripts/fsnav.py --run hm3d down
 python3 scripts/fsnav.py --run mp3d down
 ```
 
-## Citation
+## 🍀Citation
 
 ```bibtex
 @article{zhu2027fsnav,
@@ -223,11 +180,12 @@ python3 scripts/fsnav.py --run mp3d down
 }
 ```
 
-## Acknowledgements
+## ❤Acknowledgements
 
 We acknowledge the open-source projects that provide the navigation, simulation, perception, vision-language, and optimization components used by FS-Nav.
 
 - [ApexNav](https://github.com/Robotics-STAR-Lab/ApexNav)
+- [SG-Nav](https://github.com/bagh2178/SG-Nav)
 - [Habitat-Lab](https://github.com/facebookresearch/habitat-lab)
 - [Habitat-Sim](https://github.com/facebookresearch/habitat-sim)
 - [GroundingDINO](https://github.com/IDEA-Research/GroundingDINO)
@@ -236,8 +194,3 @@ We acknowledge the open-source projects that provide the navigation, simulation,
 - [LAVIS](https://github.com/salesforce/LAVIS)
 - [CLIP](https://github.com/openai/CLIP)
 - [OSQP](https://github.com/osqp/osqp)
-- [OSQP-Eigen](https://github.com/robotology/osqp-eigen)
-
-## Licensing
-
-System 1 builds on ApexNav. The repository retains its inherited GPL-3.0 license and includes source from Habitat, GroundingDINO, MobileSAM, YOLOv7, OSQP, and OSQP-Eigen. Dependency licenses and source attribution notices are preserved under `LICENSES/` and their corresponding directories. Qwen and CLIP terms apply to their weights. Dataset licenses remain with their providers. [ApexNav](https://github.com/Robotics-STAR-Lab/ApexNav)
