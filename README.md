@@ -110,10 +110,6 @@ HM3D validation contains 2,000 episodes. MP3D validation contains 2,195 episodes
 
 ## 🛠Install
 
-Use Linux x86-64, Docker Engine, NVIDIA Container Toolkit, an NVIDIA driver supporting CUDA 12.8, and Python 3.12 for the host scripts. Allow approximately 30 GB of GPU memory per navigation runtime.
-
-The Docker runtimes provide ROS1 Noetic, Python 3.12, PyTorch 2.8.0 with CUDA 12.8, Habitat-Lab 0.3.1, and Habitat-Sim 0.3.1. System 1 uses Transformers 4.43.2. System 2 uses Transformers 4.57.3 and Accelerate 1.12.0.
-
 ### Download Docker assets and the AESG checkpoint
 
 Download the three runtime archives and the AESG student checkpoint into the repository root. [FS-Nav release assets](https://huggingface.co/Xavier36/FS-Nav-Assets/tree/main)
@@ -127,7 +123,6 @@ hf download Xavier36/FS-Nav-Assets \
     docker/images/system2-packages.tar.gz \
     weights/aesg/edge-student.pt \
     --local-dir .
-python3 scripts/verify.py --checksums
 ```
 
 ### Load images and build the planner
@@ -137,7 +132,7 @@ bash docker/load_images.sh
 bash scripts/build.sh
 ```
 
-Each navigation runtime starts a ROS1 planner container, a System 1 perception container, and a System 2 reasoning container. [Docker details](docs/DOCKER.md)
+Each navigation runtime starts a ROS1 container, a System 1 container, and a System 2 container. [Docker details](docs/DOCKER.md)
 
 ### Download HM3D validation scenes
 
@@ -163,16 +158,7 @@ docker run --rm \
 
 Run the download commands from the repository root. Docker mounts this directory at `/fsnav` and loads models from the paths below.
 
-### System 2 and AESG
-
-```bash
-hf download Qwen/Qwen3-8B --local-dir weights/system2/Qwen3-8B \
-    --include '*.json' '*.safetensors' '*.txt' '*.model' '*.tiktoken'
-hf download openai/clip-vit-base-patch32 --local-dir weights/aesg/clip-vit-base-patch32 \
-    --include '*.json' '*.txt' '*.safetensors' 'pytorch_model.bin'
-```
-
-### System 1 perception
+### 1️⃣System 1 (Fast)
 
 Download BERT for GroundingDINO and BLIP2, followed by the detector, segmentation, and image–text matching checkpoints.
 
@@ -192,9 +178,16 @@ wget -c -O weights/system1/torch/hub/checkpoints/eva_vit_g.pth \
     https://storage.googleapis.com/sfr-vision-language-research/LAVIS/models/BLIP2/eva_vit_g.pth
 ```
 
-### Weight layout
+### 2️⃣System 2 (Slow)
 
-The Hugging Face model directories contain their configurations, tokenizers or processors, and model weights. The AESG student checkpoint comes from the FS-Nav release assets.
+```bash
+hf download Qwen/Qwen3-8B --local-dir weights/system2/Qwen3-8B \
+    --include '*.json' '*.safetensors' '*.txt' '*.model' '*.tiktoken'
+hf download openai/clip-vit-base-patch32 --local-dir weights/aesg/clip-vit-base-patch32 \
+    --include '*.json' '*.txt' '*.safetensors' 'pytorch_model.bin'
+```
+
+### 📂Weight Layout
 
 ```text
 weights/
@@ -213,37 +206,25 @@ weights/
     └── Qwen3-8B/
 ```
 
-After downloading, verify the model shards and release files.
-
-```bash
-python3 scripts/verify.py --checksums
-```
-
 ## 🎯Headless Evaluation
 
-Choose an available GPU. Start the HM3D runtime and evaluate one episode.
+Start HM3D on an available GPU and run the full validation set.
 
 ```bash
 python3 scripts/fsnav.py --run hm3d up --gpu 0 --datasets "$FSNAV_DATASETS"
-python3 scripts/fsnav.py --run hm3d evaluate --dataset hm3dv1 --scene 4ok3usBNeis --episode 0
-```
-
-Evaluate all 2,000 HM3D validation episodes.
-
-```bash
 python3 scripts/fsnav.py --run hm3d evaluate --dataset hm3dv1
 ```
 
-Start MP3D on another available GPU and evaluate all 2,195 validation episodes.
+Start MP3D on another available GPU and run the full validation set.
 
 ```bash
-python3 scripts/fsnav.py --run mp3d up --gpu 1 --datasets "$FSNAV_DATASETS"
+python3 scripts/fsnav.py --run mp3d up --gpu 0 --datasets "$FSNAV_DATASETS"
 python3 scripts/fsnav.py --run mp3d evaluate --dataset mp3d
 ```
 
-The default mode is `mac`, the success-distance threshold is 0.1 m, and the episode limit is 500 steps. Completed episodes are saved under `outputs/<run>/results/`. Repeat the same evaluation command to resume. Set `up --output /path/to/output` to save results elsewhere.
+The default mode is `mac`, the success-distance threshold is 0.1 m, and the episode limit is 500 steps. Results are saved under `outputs/<run>/results/`. Rerun the same `evaluate` command to **resume**. Completed episodes with matching settings will be **skipped**. If the runtime was stopped, run `up` again with the same options before resuming.
 
-Stop each runtime after evaluation.
+Stop the runtimes after evaluation to release the GPU/GPUs.
 
 ```bash
 python3 scripts/fsnav.py --run hm3d down
