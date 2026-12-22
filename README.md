@@ -8,10 +8,10 @@
       style="display: inline-block; border: 0;"
     >
   </a>
-  <a href="https://arxiv.org/abs/2612.10305" style="text-decoration: none;">
+  <a href="https://arxiv.org/abs/2612.34800" style="text-decoration: none;">
     <img
-      src="https://img.shields.io/badge/arXiv-2612.10305-B31B1B.svg"
-      alt="arXiv: 2612.10305"
+      src="https://img.shields.io/badge/arXiv-2612.34800-B31B1B.svg"
+      alt="arXiv: 2612.34800"
       style="display: inline-block; border: 0;"
     >
   </a>
