@@ -274,10 +274,10 @@ python3 scripts/fsnav.py --run mp3d down
 ## ❤Acknowledgements
 
 - [ApexNav](https://github.com/Robotics-STAR-Lab/ApexNav)
-- [RoboTHOR ObjectNav Challenge](https://github.com/allenai/robothor-challenge)
 - [SG-Nav](https://github.com/bagh2178/SG-Nav)
 - [Habitat-Lab](https://github.com/facebookresearch/habitat-lab)
 - [Habitat-Sim](https://github.com/facebookresearch/habitat-sim)
+- [RoboTHOR ObjectNav Challenge](https://github.com/allenai/robothor-challenge)
 - [GroundingDINO](https://github.com/IDEA-Research/GroundingDINO)
 - [YOLOv7](https://github.com/WongKinYiu/yolov7)
 - [MobileSAM](https://github.com/ChaoningZhang/MobileSAM)
