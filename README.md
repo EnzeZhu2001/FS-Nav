@@ -90,7 +90,7 @@ The RoboTHOR `up` command downloads the challenge-pinned AI2-THOR 2.7.2 Unity bu
 
 ### 📂Dataset Layout
 
-HM3D validation contains 2,000 episodes. MP3D validation contains 2,195 episodes. Keep the scene assets on the data volume and use the symlinks created above. Each dataset is distributed under its provider's license.
+HM3D validation contains 2,000 episodes, MP3D validation contains 2,195 episodes, and RoboTHOR validation contains 1,800 episodes. Keep the scene assets on the data volume and use the symlinks created above. Each dataset is distributed under its provider's license.
 
 ```text
 /mnt/sdb/datasets/
@@ -107,11 +107,15 @@ HM3D validation contains 2,000 episodes. MP3D validation contains 2,195 episodes
 ├── HabitatMatterPort3D/
 ├── MatterPort3D/
 └── robothor-challenge/
+    └── dataset/
+        └── val/episodes/
 ```
 
 ## 🛠Install
 
 ### Download Docker assets and the AESG checkpoint
+The original local non-headless experiments used an RTX 4090 (24 GB). We recommend 32 GB for BF16 headless evaluation. With INT8, three headless smoke episodes peaked at 20.05 GiB on an RTX 6000 Ada with 24,000 MiB available.
+
 
 Download the three runtime archives and the AESG student checkpoint into the repository root. [FS-Nav release assets](https://huggingface.co/Xavier36/FS-Nav-Assets/tree/main)
 
@@ -209,6 +213,8 @@ weights/
 
 ## 🎯Headless Evaluation
 
+System 2 uses Qwen3-8B in BF16 by default (`up --precision bf16`). Add `--precision int8` to the same `up` command for 8-bit inference. Use a separate `--run` name for each precision.
+
 Start HM3D on an available GPU and run the full validation set.
 
 ```bash
@@ -216,7 +222,7 @@ python3 scripts/fsnav.py --run hm3d up --gpu 0 --datasets "$FSNAV_DATASETS"
 python3 scripts/fsnav.py --run hm3d evaluate --dataset hm3dv1
 ```
 
-Start MP3D on another available GPU and run the full validation set.
+Start MP3D on an available GPU and run the full validation set.
 
 ```bash
 python3 scripts/fsnav.py --run mp3d up --gpu 0 --datasets "$FSNAV_DATASETS"
@@ -230,7 +236,7 @@ python3 scripts/fsnav.py --run robothor up --gpu 0 --datasets "$FSNAV_DATASETS"
 python3 scripts/fsnav.py --run robothor evaluate --dataset robothor --scene FloorPlan_Val1_1 --episode 0
 ```
 
-Run the full 1,800-episode RoboTHOR validation set with ROS1 MAC and the `bounded-recovery` planner. Success follows the challenge rule and requires `Stop` while the target is visible within 1 m. SPL uses the official RoboTHOR shortest-path lengths.
+Run the full 1,800-episode RoboTHOR validation set with ROS1 MAC and the `bounded-recovery` planner. Success requires `Stop` with an AI2-THOR distance of at most 0.1 m to the nearest instance of the target category. SPL uses the official RoboTHOR shortest-path lengths.
 
 ```bash
 python3 scripts/fsnav.py --run robothor evaluate --dataset robothor
@@ -268,6 +274,7 @@ python3 scripts/fsnav.py --run mp3d down
 ## ❤Acknowledgements
 
 - [ApexNav](https://github.com/Robotics-STAR-Lab/ApexNav)
+- [RoboTHOR ObjectNav Challenge](https://github.com/allenai/robothor-challenge)
 - [SG-Nav](https://github.com/bagh2178/SG-Nav)
 - [Habitat-Lab](https://github.com/facebookresearch/habitat-lab)
 - [Habitat-Sim](https://github.com/facebookresearch/habitat-sim)
