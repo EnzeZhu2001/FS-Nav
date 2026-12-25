@@ -77,16 +77,16 @@ done
 
 ### 3️⃣RoboTHOR
 
-RoboTHOR supplies scenes and episodes for relation-data collection. Follow the official challenge setup to download its Unity build and the episode files under `dataset/`. [RoboTHOR ObjectNav Challenge](https://github.com/allenai/robothor-challenge) · [RoboTHOR](https://ai2thor.allenai.org/robothor/)
+Clone the official RoboTHOR ObjectNav Challenge repository to obtain the validation episodes. [RoboTHOR ObjectNav Challenge](https://github.com/allenai/robothor-challenge) · [RoboTHOR](https://ai2thor.allenai.org/robothor/)
 
 ```bash
 git clone https://github.com/allenai/robothor-challenge.git "$FSNAV_DATASETS/robothor-challenge"
-(
-    cd "$FSNAV_DATASETS/robothor-challenge"
-    python3 -m pip install -r requirements.txt
-    python3 robothor_challenge/scripts/download_thor_build.py
-)
+mkdir -p "$FSNAV_DATASETS/ApexNav/datasets"
+ln -sfnT "$FSNAV_DATASETS/robothor-challenge/dataset" \
+    "$FSNAV_DATASETS/ApexNav/datasets/robothor-objectnav"
 ```
+
+The RoboTHOR `up` command downloads the challenge-pinned AI2-THOR 2.7.2 Unity build and caches it under `outputs/<run>/ai2thor-home` before starting the isolated ROS1 runtime.
 
 ### 📂Dataset Layout
 
@@ -100,6 +100,7 @@ HM3D validation contains 2,000 episodes. MP3D validation contains 2,195 episodes
 │   │   ├── hm3d/v1/val/content/
 │   │   ├── mp3d/v1/val/val.json.gz
 │   │   └── mp3d/v1/val/content/
+│   ├── datasets/robothor-objectnav/val/episodes/
 │   └── scene_datasets/
 │       ├── hm3d/val/
 │       └── mp3d/<scene-id>/
@@ -222,7 +223,26 @@ python3 scripts/fsnav.py --run mp3d up --gpu 0 --datasets "$FSNAV_DATASETS"
 python3 scripts/fsnav.py --run mp3d evaluate --dataset mp3d
 ```
 
-The default mode is `mac`, the success-distance threshold is 0.1 m, and the episode limit is 500 steps. Results are saved under `outputs/<run>/results/`. Rerun the same `evaluate` command to **resume**. Completed episodes with matching settings will be **skipped**. If the runtime was stopped, run `up` again with the same options before resuming.
+Run one RoboTHOR validation episode to check the Unity build and ROS1 MAC connection.
+
+```bash
+python3 scripts/fsnav.py --run robothor up --gpu 0 --datasets "$FSNAV_DATASETS"
+python3 scripts/fsnav.py --run robothor evaluate --dataset robothor --scene FloorPlan_Val1_1 --episode 0
+```
+
+Run the full 1,800-episode RoboTHOR validation set with ROS1 MAC and the `bounded-recovery` planner. Success follows the challenge rule and requires `Stop` while the target is visible within 1 m. SPL uses the official RoboTHOR shortest-path lengths.
+
+```bash
+python3 scripts/fsnav.py --run robothor evaluate --dataset robothor
+```
+
+Rerun the same command to resume. Completed episodes with matching settings are skipped. Stop the RoboTHOR runtime after evaluation.
+
+```bash
+python3 scripts/fsnav.py --run robothor down
+```
+
+For HM3D and MP3D, the default mode is `mac`, the success-distance threshold is 0.1 m, and the episode limit is 500 steps. Results are saved under `outputs/<run>/results/`. Rerun the same `evaluate` command to **resume**. Completed episodes with matching settings will be **skipped**. If the runtime was stopped, run `up` again with the same options before resuming.
 
 Stop the runtimes after evaluation to release the GPU/GPUs.
 
