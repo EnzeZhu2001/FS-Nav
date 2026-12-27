@@ -26,13 +26,14 @@
 
 ## 💾Dataset Preparation
 
-Clone the repository and run the following commands from its root directory.
+Set `FSNAV_DATASETS` to an absolute path on your data drive. Run the remaining commands from the repository root in the same shell.
 
 ```bash
 git clone https://github.com/EnzeZhu2001/FS-Nav.git
 cd FS-Nav
-export FSNAV_DATASETS=/mnt/sdb/datasets
-mkdir -p "$FSNAV_DATASETS"
+export FSNAV_DATASETS="/absolute/path/to/datasets"
+FSNAV_DATA="$FSNAV_DATASETS/ApexNav"
+mkdir -p "$FSNAV_DATASETS/downloads" "$FSNAV_DATA/scene_datasets"
 ```
 
 ### 1️⃣HM3D v0.1
@@ -40,39 +41,32 @@ mkdir -p "$FSNAV_DATASETS"
 Request HM3D access and create a Matterport API token. Download the ObjectNav v1 episodes below. The scene download command follows the Docker setup in the Install section. [HM3D access](https://matterport.com/habitat-matterport-3d-research-dataset) · [Habitat dataset instructions](https://github.com/facebookresearch/habitat-lab/blob/v0.3.1/DATASETS.md)
 
 ```bash
-mkdir -p "$FSNAV_DATASETS/HabitatMatterPort3D/objectnav/hm3d" \
-    "$FSNAV_DATASETS/ApexNav/datasets/objectnav/hm3d" \
-    "$FSNAV_DATASETS/ApexNav/scene_datasets/hm3d"
-wget -c -O "$FSNAV_DATASETS/objectnav_hm3d_v1.zip" \
+mkdir -p "$FSNAV_DATA/datasets/objectnav/hm3d"
+wget -c -O "$FSNAV_DATASETS/downloads/objectnav_hm3d_v1.zip" \
     https://dl.fbaipublicfiles.com/habitat/data/datasets/objectnav/hm3d/v1/objectnav_hm3d_v1.zip
-unzip -n "$FSNAV_DATASETS/objectnav_hm3d_v1.zip" \
-    -d "$FSNAV_DATASETS/HabitatMatterPort3D/objectnav/hm3d"
-ln -sfnT "$FSNAV_DATASETS/HabitatMatterPort3D/objectnav/hm3d/objectnav_hm3d_v1" \
-    "$FSNAV_DATASETS/ApexNav/datasets/objectnav/hm3d/v1"
-ln -sfnT "$FSNAV_DATASETS/HabitatMatterPort3D/scene_datasets/hm3d/val" \
-    "$FSNAV_DATASETS/ApexNav/scene_datasets/hm3d/val"
+unzip -n "$FSNAV_DATASETS/downloads/objectnav_hm3d_v1.zip" 'objectnav_hm3d_v1/val/*' \
+    -d "$FSNAV_DATASETS/downloads"
+ln -srfnT "$FSNAV_DATASETS/downloads/objectnav_hm3d_v1" "$FSNAV_DATA/datasets/objectnav/hm3d/v1"
 ```
 
 ### 2️⃣MP3D
 
-Request Matterport3D access and obtain the official `download_mp.py` script. Download the Habitat-format scenes and ObjectNav v1 episodes, then create the scene links. [Matterport3D access](https://niessner.github.io/Matterport/) · [ObjectNav dataset instructions](https://github.com/facebookresearch/habitat-lab/blob/v0.3.1/DATASETS.md)
+Request Matterport3D access and save the official `download_mp.py` to `$FSNAV_DATASETS/downloads/`. Use `python3` if you have the Python 3 edition. After the Habitat archive finishes, press Ctrl+C at the prompt for the full scan download. [Matterport3D access](https://niessner.github.io/Matterport/) · [ObjectNav dataset instructions](https://github.com/facebookresearch/habitat-lab/blob/v0.3.1/DATASETS.md)
 
 ```bash
-mkdir -p "$FSNAV_DATASETS/MatterPort3D/objectnav/mp3d" \
-    "$FSNAV_DATASETS/ApexNav/datasets/objectnav/mp3d" \
-    "$FSNAV_DATASETS/ApexNav/scene_datasets/mp3d"
-wget -c -O "$FSNAV_DATASETS/objectnav_mp3d_v1.zip" \
+python2 "$FSNAV_DATASETS/downloads/download_mp.py" --task_data habitat -o "$FSNAV_DATASETS/downloads"
+```
+
+Extract the scenes and ObjectNav v1 validation episodes.
+
+```bash
+unzip -n "$FSNAV_DATASETS/downloads/v1/tasks/mp3d_habitat.zip" 'mp3d/*' -d "$FSNAV_DATA/scene_datasets"
+cp configs/mp3d.scene_dataset_config.json "$FSNAV_DATA/scene_datasets/mp3d/"
+mkdir -p "$FSNAV_DATA/datasets/objectnav/mp3d/v1"
+wget -c -O "$FSNAV_DATASETS/downloads/objectnav_mp3d_v1.zip" \
     https://dl.fbaipublicfiles.com/habitat/data/datasets/objectnav/m3d/v1/objectnav_mp3d_v1.zip
-unzip -n "$FSNAV_DATASETS/objectnav_mp3d_v1.zip" \
-    -d "$FSNAV_DATASETS/MatterPort3D/objectnav/mp3d"
-python2 /path/to/download_mp.py --task habitat -o "$FSNAV_DATASETS/MatterPort3D"
-cp configs/mp3d.scene_dataset_config.json \
-    "$FSNAV_DATASETS/MatterPort3D/mp3d/mp3d.scene_dataset_config.json"
-ln -sfnT "$FSNAV_DATASETS/MatterPort3D/objectnav/mp3d/v1" \
-    "$FSNAV_DATASETS/ApexNav/datasets/objectnav/mp3d/v1"
-for scene in "$FSNAV_DATASETS/MatterPort3D/mp3d/"*/; do
-    ln -sfnT "${scene%/}" "$FSNAV_DATASETS/ApexNav/scene_datasets/mp3d/$(basename "$scene")"
-done
+unzip -n "$FSNAV_DATASETS/downloads/objectnav_mp3d_v1.zip" 'val/*' \
+    -d "$FSNAV_DATA/datasets/objectnav/mp3d/v1"
 ```
 
 ### 3️⃣RoboTHOR
@@ -80,44 +74,42 @@ done
 Clone the official RoboTHOR ObjectNav Challenge repository to obtain the validation episodes. [RoboTHOR ObjectNav Challenge](https://github.com/allenai/robothor-challenge) · [RoboTHOR](https://ai2thor.allenai.org/robothor/)
 
 ```bash
-git clone https://github.com/allenai/robothor-challenge.git "$FSNAV_DATASETS/robothor-challenge"
-mkdir -p "$FSNAV_DATASETS/ApexNav/datasets"
-ln -sfnT "$FSNAV_DATASETS/robothor-challenge/dataset" \
-    "$FSNAV_DATASETS/ApexNav/datasets/robothor-objectnav"
+git clone https://github.com/allenai/robothor-challenge.git "$FSNAV_DATASETS/downloads/robothor-challenge"
+mkdir -p "$FSNAV_DATA/datasets"
+ln -srfnT "$FSNAV_DATASETS/downloads/robothor-challenge/dataset" "$FSNAV_DATA/datasets/robothor-objectnav"
 ```
 
-The RoboTHOR `up` command downloads the challenge-pinned AI2-THOR 2.7.2 Unity build and caches it under `outputs/<run>/ai2thor-home` before starting the isolated ROS1 runtime.
+The RoboTHOR runtime caches the AI2-THOR 2.7.2 Unity player under `outputs/<run>/ai2thor-home`.
 
 ### 📂Dataset Layout
 
-HM3D validation contains 2,000 episodes, MP3D validation contains 2,195 episodes, and RoboTHOR validation contains 1,800 episodes. Keep the scene assets on the data volume and use the symlinks created above. Each dataset is distributed under its provider's license.
+HM3D validation contains 2,000 episodes, MP3D validation contains 2,195 episodes, and RoboTHOR validation contains 1,800 episodes. To reuse existing data, symlink it into the layout below. Keep link targets inside `$FSNAV_DATASETS` so Docker can resolve them. Each dataset is distributed under its provider's license.
 
 ```text
-/mnt/sdb/datasets/
-├── ApexNav/
-│   ├── datasets/objectnav/
-│   │   ├── hm3d/v1/val/val.json.gz
-│   │   ├── hm3d/v1/val/content/
-│   │   ├── mp3d/v1/val/val.json.gz
-│   │   └── mp3d/v1/val/content/
-│   ├── datasets/robothor-objectnav/val/episodes/
-│   └── scene_datasets/
-│       ├── hm3d/val/
-│       └── mp3d/<scene-id>/
-├── HabitatMatterPort3D/
-├── MatterPort3D/
-└── robothor-challenge/
-    └── dataset/
-        └── val/episodes/
+$FSNAV_DATASETS/
+├── downloads/
+└── ApexNav/
+    ├── datasets/
+    │   ├── objectnav/
+    │   │   ├── hm3d/v1/val/         # val.json.gz and content/
+    │   │   └── mp3d/v1/val/         # val.json.gz and content/
+    │   └── robothor-objectnav/val/episodes/
+    └── scene_datasets/
+        ├── hm3d/
+        │   ├── hm3d_annotated_basis.scene_dataset_config.json
+        │   └── val/
+        └── mp3d/
+            ├── mp3d.scene_dataset_config.json
+            └── <scene-id>/
 ```
 
 ## 🛠Install
 
 ### Download Docker assets and the AESG checkpoint
-The original local non-headless experiments used an RTX 4090 (24 GB). We recommend 32 GB for BF16 headless evaluation. With INT8, three headless smoke episodes peaked at 20.05 GiB on an RTX 6000 Ada with 24,000 MiB available.
 
+We recommend 32 GB for more precise BF16 headless evaluation.
 
-Download the three runtime archives and the AESG student checkpoint into the repository root. [FS-Nav release assets](https://huggingface.co/Xavier36/FS-Nav-Assets/tree/main)
+Download the three runtime archives and the AESG student checkpoint into the repository root. [FS-Nav release assets](https://huggingface.co/Xavier36/FS-Nav-Assets/tree/main) · [AESG model card](docs/MODEL_CARD.md)
 
 ```bash
 python3 -m pip install --user -U huggingface_hub
@@ -137,7 +129,7 @@ bash docker/load_images.sh
 bash scripts/build.sh
 ```
 
-Each navigation runtime starts a ROS1 container, a System 1 container, and a System 2 container. [Docker details](docs/DOCKER.md)
+[Docker details](docs/DOCKER.md)
 
 ### Download HM3D validation scenes
 
@@ -148,20 +140,18 @@ export HM3D_TOKEN_ID="your-token-id"
 export HM3D_TOKEN_SECRET="your-token-secret"
 docker run --rm \
     --user "$(id -u):$(id -g)" \
-    -e HM3D_TOKEN_ID -e HM3D_TOKEN_SECRET -e FSNAV_DATASETS \
+    -e HM3D_TOKEN_ID -e HM3D_TOKEN_SECRET \
     -e PYTHONPATH=/fsnav/third_party/habitat-sim \
     -v "$PWD:/fsnav:ro" \
-    -v "$FSNAV_DATASETS:$FSNAV_DATASETS" \
-    --entrypoint bash fsnav:system1-runtime -c \
+    -v "$FSNAV_DATA:/data" \
+    --entrypoint bash fsnav:system1-runtime -ec \
     'python -m habitat_sim.utils.datasets_download \
         --username "$HM3D_TOKEN_ID" --password "$HM3D_TOKEN_SECRET" \
-        --uids hm3d_val_v0.1 \
-        --data-path "$FSNAV_DATASETS/HabitatMatterPort3D"'
+        --uids hm3d_val_v0.1 --no-replace --data-path /data
+    ln -sfnT ../versioned_data/hm3d-0.1/hm3d /data/scene_datasets/hm3d'
 ```
 
 ## 🧩Model Weights
-
-Run the download commands from the repository root. Docker mounts this directory at `/fsnav` and loads models from the paths below.
 
 ### 1️⃣System 1 (Fast)
 
@@ -213,49 +203,31 @@ weights/
 
 ## 🎯Headless Evaluation
 
-System 2 uses Qwen3-8B in BF16 by default (`up --precision bf16`). Add `--precision int8` to the same `up` command for 8-bit inference. Use a separate `--run` name for each precision.
-
-Start HM3D on an available GPU and run the full validation set.
+Run the HM3D validation set.
 
 ```bash
 python3 scripts/fsnav.py --run hm3d up --gpu 0 --datasets "$FSNAV_DATASETS"
 python3 scripts/fsnav.py --run hm3d evaluate --dataset hm3dv1
+python3 scripts/fsnav.py --run hm3d down
 ```
 
-Start MP3D on an available GPU and run the full validation set.
+Run the MP3D validation set.
 
 ```bash
 python3 scripts/fsnav.py --run mp3d up --gpu 0 --datasets "$FSNAV_DATASETS"
 python3 scripts/fsnav.py --run mp3d evaluate --dataset mp3d
+python3 scripts/fsnav.py --run mp3d down
 ```
 
-Run one RoboTHOR validation episode to check the Unity build and ROS1 MAC connection.
+Run the RoboTHOR validation set.
 
 ```bash
 python3 scripts/fsnav.py --run robothor up --gpu 0 --datasets "$FSNAV_DATASETS"
-python3 scripts/fsnav.py --run robothor evaluate --dataset robothor --scene FloorPlan_Val1_1 --episode 0
-```
-
-Run the full 1,800-episode RoboTHOR validation set with ROS1 MAC and the `bounded-recovery` planner. Success requires `Stop` with an AI2-THOR distance of at most 0.1 m to the nearest instance of the target category. SPL uses the official RoboTHOR shortest-path lengths.
-
-```bash
 python3 scripts/fsnav.py --run robothor evaluate --dataset robothor
-```
-
-Rerun the same command to resume. Completed episodes with matching settings are skipped. Stop the RoboTHOR runtime after evaluation.
-
-```bash
 python3 scripts/fsnav.py --run robothor down
 ```
 
-For HM3D and MP3D, the default mode is `mac`, the success-distance threshold is 0.1 m, and the episode limit is 500 steps. Results are saved under `outputs/<run>/results/`. Rerun the same `evaluate` command to **resume**. Completed episodes with matching settings will be **skipped**. If the runtime was stopped, run `up` again with the same options before resuming.
-
-Stop the runtimes after evaluation to release the GPU/GPUs.
-
-```bash
-python3 scripts/fsnav.py --run hm3d down
-python3 scripts/fsnav.py --run mp3d down
-```
+Results are saved under `outputs/<run>/results/`. To resume, use the original `--run` name and repeat the same `evaluate` command. If you stopped the runtime, run `up` again first.
 
 ## 🍀Citation
 
@@ -274,10 +246,10 @@ python3 scripts/fsnav.py --run mp3d down
 ## ❤Acknowledgements
 
 - [ApexNav](https://github.com/Robotics-STAR-Lab/ApexNav)
+- [RoboTHOR ObjectNav Challenge](https://github.com/allenai/robothor-challenge)
 - [SG-Nav](https://github.com/bagh2178/SG-Nav)
 - [Habitat-Lab](https://github.com/facebookresearch/habitat-lab)
 - [Habitat-Sim](https://github.com/facebookresearch/habitat-sim)
-- [RoboTHOR ObjectNav Challenge](https://github.com/allenai/robothor-challenge)
 - [GroundingDINO](https://github.com/IDEA-Research/GroundingDINO)
 - [YOLOv7](https://github.com/WongKinYiu/yolov7)
 - [MobileSAM](https://github.com/ChaoningZhang/MobileSAM)
