@@ -107,8 +107,6 @@ $FSNAV_DATASETS/
 
 ### Download Docker assets and the AESG checkpoint
 
-We recommend 32 GB for more precise BF16 headless evaluation.
-
 Download the three runtime archives and the AESG student checkpoint into the repository root. [FS-Nav release assets](https://huggingface.co/Xavier36/FS-Nav-Assets/tree/main)
 
 ```bash
@@ -202,6 +200,8 @@ weights/
 ```
 
 ## 🎯Headless Evaluation
+
+We recommend 32 GB for more precise BF16 headless evaluation.
 
 Run the HM3D validation set.
 
