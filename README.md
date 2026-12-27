@@ -109,7 +109,7 @@ $FSNAV_DATASETS/
 
 We recommend 32 GB for more precise BF16 headless evaluation.
 
-Download the three runtime archives and the AESG student checkpoint into the repository root. [FS-Nav release assets](https://huggingface.co/Xavier36/FS-Nav-Assets/tree/main) · [AESG model card](docs/MODEL_CARD.md)
+Download the three runtime archives and the AESG student checkpoint into the repository root. [FS-Nav release assets](https://huggingface.co/Xavier36/FS-Nav-Assets/tree/main)
 
 ```bash
 python3 -m pip install --user -U huggingface_hub
